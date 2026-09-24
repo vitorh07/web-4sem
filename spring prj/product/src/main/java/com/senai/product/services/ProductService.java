@@ -1,54 +1,57 @@
 package com.senai.product.services;
 
 import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.senai.product.dto.ProductRequest;
+import com.senai.product.dto.ProductResponse;
 import com.senai.product.entities.Product;
+import com.senai.product.mappers.ProductMapper;
 import com.senai.product.repositories.ProductRepository;
-
 import jakarta.persistence.EntityNotFoundException;
 
 @Service
 public class ProductService {
 
-    @Autowired
-    private ProductRepository repository;
+    private final ProductRepository repository;
 
-    public List<Product> findAll() {
-        return repository.findAll();
+    ProductService(ProductRepository repository) {
+        this.repository = repository;
     }
 
-     public Product findById(Long id) {
-        return repository.findById(id)
-                         .orElseThrow(() -> new EntityNotFoundException());
+    public List<ProductResponse> findAll() {
+        return repository.findAll()
+                            .stream()
+                            .map(ProductMapper::toDTO)
+                            .toList();
     }
- 
-    public void deleteById(Long id)
-    {
-        if(repository.existsById(id))
+
+    public ProductResponse findById(Long id) {
+        Product p = repository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException());
+            return ProductMapper.toDTO(p);
+    }
+
+    public void deleteById(Long id) {
+        if (repository.existsById(id))
             repository.deleteById(id);
         else
-           throw new EntityNotFoundException("Produto não cadastrado");
+            throw new EntityNotFoundException("Produto não cadastrado");
     }
 
-    public Product save(Product product)
-    {
-         return repository.save(product);
+    public ProductResponse save(ProductRequest product) {
+        Product p = repository.save(ProductMapper.toEntity(product));
+        return ProductMapper.toDTO(p);
     }
 
-    public void update(Product product, Long id)
-    {
-        Product p  = repository.findById(id)
-                               .orElseThrow(() -> new EntityNotFoundException("Produto não cadastrado"));
+    public void update(ProductRequest product, Long id) {
+        Product p = repository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Produto não cadastrado"));
 
-        p.setDescription(product.getDescription());                                
-        p.setName(product.getName());
-        p.setPrice(product.getPrice());
+        p.setDescription(product.description());
+        p.setName(product.name());
 
         repository.save(p);
-
 
     }
 

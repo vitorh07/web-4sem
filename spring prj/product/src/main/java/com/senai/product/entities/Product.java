@@ -1,5 +1,7 @@
 package com.senai.product.entities;
 
+import java.io.Serializable;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -8,8 +10,8 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "TBL_PRODUCT")
-public class Product implements java.io.Serializable {
-
+public class Product implements Serializable {
+    
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;    

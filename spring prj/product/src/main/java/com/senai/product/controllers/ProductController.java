@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import com.senai.product.dto.ProductRequest;
+import com.senai.product.dto.ProductResponse;
 import com.senai.product.entities.Product;
 import com.senai.product.services.ProductService;
 
@@ -22,18 +24,22 @@ import com.senai.product.services.ProductService;
 @RequestMapping("/products")
 public class ProductController {
 
-    @Autowired
-    private ProductService service;
-    
+    private final ProductService service;
+
+    ProductController(ProductService service) {
+        this.service = service;
+    }
+
     @GetMapping
-    public ResponseEntity<List<Product>> getAll() {
+    public ResponseEntity<List<ProductResponse>> getAll() {
         return ResponseEntity.ok(service.findAll());
     }
 
     @GetMapping("{id}")
-    public ResponseEntity<Product> getById(@PathVariable Long id){        return ResponseEntity.ok(service.findById(id));
+    public ResponseEntity<ProductResponse> getById(@PathVariable long id) {
+        return ResponseEntity.ok(service.findById(id));
     }
-    
+
     @DeleteMapping("{id}")
     public ResponseEntity<Void> deleteById(@PathVariable long id) {
         service.deleteById(id);
@@ -41,29 +47,24 @@ public class ProductController {
     }
 
     @PostMapping
-    public ResponseEntity<Product> save(@RequestBody Product product)
-    {
-        Product p = service.save(product);
-       
-        URI location = ServletUriComponentsBuilder
-                       .fromCurrentRequest()
-                       .path("/{id}")
-                       .buildAndExpand(p.getId())
-                       .toUri();
-        
-        return ResponseEntity.created(location).body(p);
+    public ResponseEntity<ProductResponse> save(@RequestBody ProductRequest product) {
+        ProductResponse p = service.save(product);
 
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(p.id())
+                .toUri();
+
+        return ResponseEntity.created(location).body(p);
 
     }
 
     @PutMapping("{id}")
     public ResponseEntity<Void> update(@PathVariable long id,
-                                       @RequestBody Product product)
-    {
-            service.update(product, id);
-            return ResponseEntity.noContent().build();
+            @RequestBody ProductRequest product) {
+        service.update(product, id);
+        return ResponseEntity.noContent().build();
     }
 
 }
-
-
